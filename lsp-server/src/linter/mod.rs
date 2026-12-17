@@ -40,6 +40,7 @@ const LANGUAGE_ID_MAP: &[(LanguageName, LanguageId)] = &[
 	("Swift", "swift"),
 	("TOML", "toml"),
 	("TSX", "tsx"),
+	("Twig", "twig"),
 	("TypeScript", "typescript"),
 	("YAML", "yaml"),
 ];
@@ -71,6 +72,7 @@ const COMMENT_MARKER_MAP: &[(LanguageId, &[CommentMarkers])] = &[
 	("swift", &[("//", None), ("/*", Some("*/"))]),
 	("toml", &[("#", None)]),
 	("tsx", &[("//", None), ("/*", Some("*/"))]),
+	("twig", &[("{#", Some("#}"))]),
 	("typescript", &[("//", None), ("/*", Some("*/"))]),
 	("yaml", &[("#", None)]),
 ];
@@ -123,10 +125,11 @@ pub(crate) fn parsem_config(settings: &serde_json::Value) -> HashMap<String, Lin
 
 	if let Some(settings) = settings.as_object() {
 		for (key, value) in settings {
-			let linter_config = serde_json::from_value::<LinterConfig>(value.clone())
-				.inspect_err(|e| eprintln!("[WARN] Failed to parse config for linter '{}': {}", key, e));
+			let linter_config: Option<LinterConfig> = serde_json::from_value(value.clone())
+				.inspect_err(|e| eprintln!("[WARN] Failed to parse config for linter '{}': {}", key, e))
+				.ok();
 
-			if let Ok(linter_config) = linter_config {
+			if let Some(linter_config) = linter_config {
 				configs.entry(key.to_string()).or_default().mergem(linter_config);
 			}
 		}
@@ -245,7 +248,7 @@ pub(crate) fn scannem(document_content: &DocumentContent, linters: &HashMap<Stri
 				let word = word_match.as_str();
 				let message = matches.name("message").and_then(|message| Some(message.as_str().trim())).unwrap_or("");
 
-				// LSP positions are based on UTF-16 code units by default
+				// LSP positions are based on UTF-16 code units by default, and we currently don't support anything else anyway lel
 				let start_char = line[..scan_start + word_match.start()].encode_utf16().count();
 				let end_char = start_char + word.encode_utf16().count();
 				let display_msg = if message.is_empty() {

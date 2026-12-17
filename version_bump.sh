@@ -51,24 +51,24 @@ if ! $upd00t_major && ! $upd00t_minor && ! $upd00t_patch; then
 	exit 1
 fi
 
-# We'll just make `extension.toml` the main config file from which the current version is read
+# We'll just use the first entry as the main config file from which the current version is read
 elconfigs=(
 	extension.toml
 	Cargo.toml
 	lsp-server/Cargo.toml
 )
 
-extension_config="${elconfigs[0]}"
-if [[ ! -f $extension_config ]]; then
-	echo_err "[ERROR] Main extension config file not found: $extension_config"
+primary_config="${elconfigs[0]}"
+if [[ ! -f $primary_config ]]; then
+	echo_err "[ERROR] Main extension config file not found: $primary_config"
 	exit 1
 fi
 
 # Some versions of Bash may not support `readarray`, so let's do it the old-fashioned way xd
-old_version="$(grep -E '^version\s*=\s*".*"' "$extension_config" | head -n 1 | cut -d'"' -f2)"
+old_version="$(grep -E '^version\s*=\s*".*"' "$primary_config" | head -n 1 | cut -d'"' -f2)"
 IFS='.' read -r -a old_version_parts <<< "$old_version"
 if [[ ${#old_version_parts[@]} -ne 3 ]]; then
-	echo_err "[ERROR] Invalid version format in $extension_config: $old_version"
+	echo_err "[ERROR] Invalid version format in $primary_config: $old_version"
 	exit 1
 fi
 
@@ -76,7 +76,7 @@ old_major="${old_version_parts[0]}"
 old_minor="${old_version_parts[1]}"
 old_patch="${old_version_parts[2]}"
 if [[ ! $old_major =~ ^[0-9]+$ || ! $old_minor =~ ^[0-9]+$ || ! $old_patch =~ ^[0-9]+$ ]]; then
-	echo_err "[ERROR] Version components must be numeric in $extension_config: $old_version"
+	echo_err "[ERROR] Version components must be numeric in $primary_config: $old_version"
 	exit 1
 fi
 

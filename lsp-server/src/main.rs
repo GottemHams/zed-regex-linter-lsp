@@ -76,7 +76,7 @@ impl RegexLinterServer {
 			eprintln!("[WARN] No linters were loaded");
 		}
 		else {
-			eprintln!("Loaded linters:");
+			eprintln!("[INFO] Loaded linters:");
 			for (source, linter) in linters.iter() {
 				eprintln!("- {}: {:?}", source, linter);
 			}
@@ -158,7 +158,7 @@ impl LanguageServer for RegexLinterServer {
 	}
 
 	async fn initialized(&self, _params: InitializedParams) -> () {
-		eprintln!("Initialised {} {}", PACKAGE_NAME, VERSION);
+		eprintln!("[INFO] Initialised {} {}", PACKAGE_NAME, VERSION);
 	}
 
 	async fn shutdown(&self) -> LspResult<()> {
@@ -173,12 +173,12 @@ impl LanguageServer for RegexLinterServer {
 		docs.clear();
 		self.linters.write().unwrap().clear();
 
-		eprintln!("Shutdown complete");
+		eprintln!("[INFO] Shutdown complete");
 		return Ok(());
 	}
 
 	async fn did_change_configuration(&self, params: DidChangeConfigurationParams) -> () {
-		eprintln!("Configuration change detected, reloading linters...");
+		eprintln!("[INFO] Configuration change detected, reloading linters...");
 
 		if let Some(lsp_settings) = params.settings.get(LANGUAGE_SERVER_ID) {
 			*self.linters.write().unwrap() = linter::parsem_config(lsp_settings);

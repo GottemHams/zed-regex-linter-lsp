@@ -64,8 +64,9 @@ impl RegexLinterLspExtension {
 		let release = zed::github_release_by_tag_name(RELEASE_GITHUB_REPO, &release_tag)
 			.map_err(|e| format!("[ERROR] Failed to get GitHub release '{}': {}", release_tag, e))?;
 
-		let asset = release.assets.iter().find(|asset| asset.name == asset_name)
-			.ok_or_else(|| format!("No GitHub release asset '{}' found for {}", asset_name, release_tag))?;
+		let Some(asset) = release.assets.iter().find(|asset| asset.name == asset_name) else {
+			return Err(format!("No GitHub release asset '{}' found for {}", asset_name, release_tag));
+		};
 
 		zed::set_language_server_installation_status(language_server_id, &zed::LanguageServerInstallationStatus::Downloading);
 		zed::download_file(&asset.download_url, &version_dir, download_type)?;
